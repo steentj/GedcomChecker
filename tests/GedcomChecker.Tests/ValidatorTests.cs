@@ -11,6 +11,7 @@ public sealed class ValidatorTests(ITestOutputHelper output)
 {
     private static readonly Validator Validator = new(new FixedClock());
     private static string TestFile(string name) => Path.Combine(AppContext.BaseDirectory, "testdata", name);
+    private static string ReadCleanTestFile() => File.ReadAllText(TestFile("ren.ged")).ReplaceLineEndings("\n");
 
     [Theory]
     [InlineData("SYN-001", "1 SEX F", "en uformateret linje")]
@@ -51,7 +52,7 @@ public sealed class ValidatorTests(ITestOutputHelper output)
     [InlineData("RÅD-010", "3 PAGE 12\n", "")]
     public void RegelFinderFejlenOgLaderKontrolfilenPassere(string rule, string original, string mutation)
     {
-        var clean = File.ReadAllText(TestFile("ren.ged"));
+        var clean = ReadCleanTestFile();
         var altered = original switch
         {
             "OLE_AND_YEAR" => clean.Replace("1 NAME Ole /Lund/\n1 SEX M\n1 BIRT\n2 DATE 22 DEC 1970", mutation),
@@ -133,11 +134,11 @@ public sealed class ValidatorTests(ITestOutputHelper output)
     [Fact]
     public void VersionerneBehandlerDeresEgneStrukturer()
     {
-        var old = File.ReadAllText(TestFile("ren.ged")).Replace("5.5.1", "5.5").Replace("UTF-8", "ASCII").Replace("prøve", "prove");
+        var old = ReadCleanTestFile().Replace("5.5.1", "5.5").Replace("UTF-8", "ASCII").Replace("prøve", "prove");
         Analyze(old, GedcomVersion.V55).Findings.Should().BeEmpty();
         Analyze(old.Replace("1 SEX F", "1 SEX F\n1 FACT Test"), GedcomVersion.V55).Findings
             .Should().Contain(finding => finding.RuleId == "SYN-006");
-        var modern = File.ReadAllText(TestFile("ren.ged")).Replace("5.5.1", "7.0")
+        var modern = ReadCleanTestFile().Replace("5.5.1", "7.0")
             .Replace("2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n", "");
         Analyze(modern, GedcomVersion.V70).Findings.Should().BeEmpty();
         Analyze(modern.Replace("1 SEX F", "1 SEX X\n1 NOTE\n2 CONT Uden indledning"), GedcomVersion.V70)
@@ -213,14 +214,14 @@ public sealed class ValidatorTests(ITestOutputHelper output)
     [InlineData("INT 1801 (Folketælling)")]
     public void UnderstoetterDelviseOgUsikreDatoer(string date)
     {
-        var gedcom = File.ReadAllText(TestFile("ren.ged")).Replace("15 FEB 1972", date);
+        var gedcom = ReadCleanTestFile().Replace("15 FEB 1972", date);
         Analyze(gedcom).Findings.Should().NotContain(finding => finding.RuleId == "SYN-008");
     }
 
     [Fact]
     public void UsikreDatoerGiverIkkeFalskeKronologifejl()
     {
-        var gedcom = File.ReadAllText(TestFile("ren.ged")).Replace("1 SEX F", "1 SEX F\n1 DEAT\n2 DATE ABT 1971");
+        var gedcom = ReadCleanTestFile().Replace("1 SEX F", "1 SEX F\n1 DEAT\n2 DATE ABT 1971");
         Analyze(gedcom).Findings.Should().NotContain(finding => finding.RuleId == "SEM-004");
     }
 
@@ -243,14 +244,14 @@ public sealed class ValidatorTests(ITestOutputHelper output)
     [Fact]
     public void ScoreAfhængerAfRelevansOgKunCiteredeFakta()
     {
-        var result = Analyze(File.ReadAllText(TestFile("ren.ged")));
+        var result = Analyze(ReadCleanTestFile());
         var person = result.People[0];
         person.Parts.Should().NotContain(part => part.Category == ScoreCategory.Death || part.Category == ScoreCategory.Probate);
         person.Parts.Single(part => part.Category == ScoreCategory.Sources).Fraction.Should().Be(0.25);
         person.Calculate(new HashSet<ScoreCategory> { ScoreCategory.Identity, ScoreCategory.Birth }).Should().Be(100);
         person.Calculate(new HashSet<ScoreCategory>()).Should().BeNull();
 
-        var uncited = File.ReadAllText(TestFile("ren.ged")).Replace("2 SOUR @S1@\n3 PAGE 12", "1 SOUR @S1@\n2 PAGE 12");
+        var uncited = ReadCleanTestFile().Replace("2 SOUR @S1@\n3 PAGE 12", "1 SOUR @S1@\n2 PAGE 12");
         Analyze(uncited).People[0].Parts.Single(part => part.Category == ScoreCategory.Sources).Fraction.Should().Be(0);
     }
 
