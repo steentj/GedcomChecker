@@ -12,8 +12,9 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CommunityToolkit.Mvvm.Input;
 using FluentAssertions;
-using GedcomChecker.App.ViewModels;
+using GedcomChecker.Presentation.ViewModels;
 using GedcomChecker.App.Views;
+using GedcomChecker.Presentation.Views;
 using GedcomChecker.Core;
 using Xunit;
 
@@ -38,7 +39,7 @@ public sealed class WindowTests
         {
             await workspace.OpenCommand.ExecuteAsync(null);
             Dispatcher.UIThread.RunJobs();
-            window.FindControl<Button>("OpenButton")!.Content.Should().Be("Åbn…");
+            window.FindControl<WorkspaceView>("Workspace")!.FindControl<Button>("OpenButton")!.Content.Should().Be("Åbn…");
             window.GetVisualDescendants().OfType<ValidationView>().Single().IsVisible.Should().BeTrue();
             workspace.Status.Should().Contain("fejl.ged").And.Contain("GEDCOM 5.5.1");
 
@@ -48,7 +49,7 @@ public sealed class WindowTests
             dialogs.Clipboard.Should().Contain("fejl.ged").And.Contain("linje");
             Capture(window, "validation");
 
-            Click(window, window.FindControl<ToggleButton>("AdvisorTab")!);
+            Click(window, window.FindControl<WorkspaceView>("Workspace")!.FindControl<ToggleButton>("AdvisorTab")!);
             window.GetVisualDescendants().OfType<AdvisorView>().Single().IsVisible.Should().BeTrue();
             var advisor = window.GetVisualDescendants().OfType<AdvisorView>().Single();
             var strictness = advisor.FindControl<ComboBox>("StrictnessPicker")!;
@@ -59,7 +60,7 @@ public sealed class WindowTests
             workspace.SelectedVariant.Should().NotBeNull();
             Capture(window, "advisor");
 
-            Click(window, window.FindControl<ToggleButton>("CompletenessTab")!);
+            Click(window, window.FindControl<WorkspaceView>("Workspace")!.FindControl<ToggleButton>("CompletenessTab")!);
             window.GetVisualDescendants().OfType<CompletenessView>().Single().IsVisible.Should().BeTrue();
             workspace.People.Should().HaveCount(4);
             var before = workspace.SelectedPerson!.Value;
@@ -67,15 +68,15 @@ public sealed class WindowTests
             workspace.SelectedPerson!.Value.Should().NotBe(before);
             Capture(window, "completeness");
 
-            Click(window, window.FindControl<ToggleButton>("EnglishButton")!);
-            window.FindControl<Button>("OpenButton")!.Content.Should().Be("Open…");
+            Click(window, window.FindControl<WorkspaceView>("Workspace")!.FindControl<ToggleButton>("EnglishButton")!);
+            window.FindControl<WorkspaceView>("Workspace")!.FindControl<Button>("OpenButton")!.Content.Should().Be("Open…");
             strictness.SelectedIndex.Should().Be((int)Strictness.Pedantic);
             workspace.Status.Should().Contain("lines");
             window.GetVisualDescendants().OfType<CompletenessView>().Single().IsVisible.Should().BeTrue();
-            Click(window, window.FindControl<ToggleButton>("ValidationTab")!);
+            Click(window, window.FindControl<WorkspaceView>("Workspace")!.FindControl<ToggleButton>("ValidationTab")!);
             Capture(window, "english");
 
-            var exportButton = window.FindControl<Button>("ExportButton")!;
+            var exportButton = window.FindControl<WorkspaceView>("Workspace")!.FindControl<Button>("ExportButton")!;
             Click(window, exportButton);
             var flyout = (MenuFlyout)exportButton.Flyout!;
             flyout.IsOpen.Should().BeTrue();
@@ -96,6 +97,30 @@ public sealed class WindowTests
         {
             window.Close();
         }
+        return true;
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task AnnulleretEllerAfløstAnalyseOffentliggørIngenFund() => Session.Value.Dispatch(async () =>
+    {
+        var workspace = new WorkspaceViewModel(new TestFiles());
+        var data = Path.Combine(AppContext.BaseDirectory, "testdata");
+        var badFile = Path.Combine(data, "fejl.ged");
+        var cleanFile = Path.Combine(data, "ren.ged");
+
+        var canceled = workspace.LoadAsync(badFile);
+        workspace.CancelAnalysisCommand.Execute(null);
+        await canceled;
+
+        workspace.HasAnalysis.Should().BeFalse();
+        workspace.StatusNote.Should().Be("Analysen blev annulleret.");
+
+        var replaced = workspace.LoadAsync(badFile);
+        await workspace.LoadAsync(cleanFile);
+        await replaced;
+
+        workspace.Status.Should().Contain("ren.ged").And.NotContain("fejl.ged");
+        workspace.FindingEntries.Should().BeEmpty();
         return true;
     }, CancellationToken.None);
 
@@ -323,9 +348,9 @@ public sealed class WindowTests
         window.Show();
         try
         {
-            var start = window.FindControl<Button>("StartOpenButton")!;
+            var start = window.FindControl<WorkspaceView>("Workspace")!.FindControl<Button>("StartOpenButton")!;
             start.IsEffectivelyVisible.Should().BeTrue();
-            window.FindControl<Button>("OpenButton")!.IsEffectivelyVisible.Should().BeFalse();
+            window.FindControl<WorkspaceView>("Workspace")!.FindControl<Button>("OpenButton")!.IsEffectivelyVisible.Should().BeFalse();
             Capture(window, "start");
             Click(window, start);
             await workspace.OpenCommand.ExecutionTask!;

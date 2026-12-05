@@ -1,0 +1,10 @@
+# Lokale bygge- og testfiler
+.dotnet
+[Bb]in/
+[Oo]bj/
+.vs/
+.idea/
+.DS_Store
+*.user
+*.nupkg
+TestResults/

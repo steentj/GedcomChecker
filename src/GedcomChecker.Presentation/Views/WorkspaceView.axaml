@@ -1,0 +1,96 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:GedcomChecker.Presentation.ViewModels" xmlns:views="using:GedcomChecker.Presentation.Views"
+             x:Class="GedcomChecker.Presentation.Views.WorkspaceView" x:DataType="vm:WorkspaceViewModel"
+             Background="{DynamicResource Paper}" Foreground="{DynamicResource Ink}" FontSize="13">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://GedcomChecker.Presentation/Views/GedcomStyles.axaml"/>
+  </UserControl.Styles>
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="vm:FilterRow">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+        <TextBlock Text="{Binding Label}" TextWrapping="Wrap"/>
+        <TextBlock Grid.Column="1" Text="{Binding Count}" Classes="small"/>
+      </Grid>
+    </DataTemplate>
+    <DataTemplate DataType="vm:Metric">
+      <Border Classes="metric" Tag="{Binding Tone}">
+        <StackPanel Spacing="3">
+          <TextBlock Classes="small" Text="{Binding Label}" TextWrapping="Wrap"/>
+          <TextBlock Classes="metricValue" Text="{Binding Value}"/>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+
+  </UserControl.DataTemplates>
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border Grid.Row="0" Background="{DynamicResource Chrome}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="14,9">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+        <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center" IsVisible="{Binding HasAnalysis}">
+          <Button x:Name="OpenButton" Classes="primary" Content="{Binding Texts[Open]}" Command="{Binding OpenCommand}"/>
+          <Button x:Name="RecheckButton" Content="{Binding Texts[Recheck]}" Command="{Binding RecheckCommand}"/>
+        </StackPanel>
+        <Border Grid.Column="1" IsVisible="{Binding HasAnalysis}" Background="{DynamicResource SegmentSurface}" CornerRadius="8" Padding="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <views:SegmentButton x:Name="ValidationTab" Classes="segment" IsChecked="{Binding ShowValidation, Mode=OneWay}" Command="{Binding SelectValidationCommand}"
+                          Content="{Binding Texts[Validation]}" AutomationProperties.Name="{Binding Texts[Validation]}"/>
+            <views:SegmentButton x:Name="AdvisorTab" Classes="segment" IsChecked="{Binding ShowAdvice, Mode=OneWay}" Command="{Binding SelectAdviceCommand}"
+                          Content="{Binding Texts[Advisor]}" AutomationProperties.Name="{Binding Texts[Advisor]}"/>
+            <views:SegmentButton x:Name="CompletenessTab" Classes="segment" IsChecked="{Binding ShowCompleteness, Mode=OneWay}" Command="{Binding SelectCompletenessCommand}"
+                          Content="{Binding Texts[Completeness]}" AutomationProperties.Name="{Binding Texts[Completeness]}"/>
+          </StackPanel>
+        </Border>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Border Classes="chip" Tag="complete" VerticalAlignment="Center" Padding="8,4">
+            <TextBlock Text="{Binding Texts[ReadOnly]}" FontSize="12" FontWeight="SemiBold"/>
+          </Border>
+          <Border Background="{DynamicResource SegmentSurface}" CornerRadius="7" Padding="2" IsVisible="{Binding AllowLanguageSelection}">
+            <StackPanel Orientation="Horizontal">
+              <views:SegmentButton Classes="segment" Padding="7,4" Command="{Binding SwitchDanishCommand}" IsChecked="{Binding Danish, Mode=OneWay}"
+                            Content="{Binding Texts[CodeDa]}" AutomationProperties.Name="{Binding Texts[Danish]}"/>
+              <views:SegmentButton x:Name="EnglishButton" Classes="segment" Padding="7,4" Command="{Binding SwitchEnglishCommand}" IsChecked="{Binding English, Mode=OneWay}"
+                            Content="{Binding Texts[CodeEn]}" AutomationProperties.Name="{Binding Texts[English]}"/>
+            </StackPanel>
+          </Border>
+          <Button x:Name="ExportButton" Content="{Binding Texts[ExportShort]}"
+                  AutomationProperties.Name="{Binding Texts[ExportReport]}"
+                  IsVisible="{Binding HasAnalysis}" IsEnabled="{Binding CanExportReport}">
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedRight">
+                <MenuItem Header="{Binding Texts[Markdown]}" Command="{Binding ExportMarkdownCommand}"/>
+                <MenuItem Header="{Binding Texts[Json]}" Command="{Binding ExportJsonCommand}"/>
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Button Grid.Row="1" x:Name="StartOpenButton" Classes="primary" Padding="20,12"
+            HorizontalAlignment="Center" VerticalAlignment="Center"
+            IsVisible="{Binding !HasAnalysis}" Content="{Binding Texts[OpenGedcom]}" Command="{Binding OpenCommand}"/>
+
+    <Grid Grid.Row="1" IsVisible="{Binding HasAnalysis}">
+      <views:ValidationView IsVisible="{Binding ShowValidation}"/>
+      <views:AdvisorView IsVisible="{Binding ShowAdvice}"/>
+      <views:CompletenessView IsVisible="{Binding ShowCompleteness}"/>
+    </Grid>
+
+    <Border Grid.Row="2" Background="{DynamicResource Chrome}" BorderBrush="{DynamicResource Line}"
+            BorderThickness="0,1,0,0" Padding="12,6">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+        <StackPanel Spacing="3">
+          <TextBlock Classes="small" Text="{Binding Status}" IsVisible="{Binding HasAnalysis}" TextWrapping="Wrap"/>
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+            <ProgressBar Width="54" Height="5" IsIndeterminate="True" IsVisible="{Binding IsProcessing}"
+                         AutomationProperties.Name="{Binding StatusNote}"/>
+            <TextBlock Grid.Column="1" x:Name="OperationStatus" Text="{Binding StatusNote}" TextWrapping="Wrap"
+                       VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+            <Button Grid.Column="2" Content="{Binding Texts[ChooseNewName]}" Command="{Binding RetryExportCommand}"
+                    IsVisible="{Binding HasExportCollision}"/>
+          </Grid>
+        </StackPanel>
+        <TextBlock Grid.Column="1" Classes="small" Text="{Binding Texts[StatusPrivacy]}" VerticalAlignment="Center"/>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

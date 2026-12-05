@@ -70,15 +70,16 @@ public sealed record Analysis(GedcomDocument Document, GedcomVersion Version, in
 
 public sealed class GedcomDocument
 {
-    internal GedcomDocument(string[] lines, string encoding)
+    internal GedcomDocument(string[] lines, string encoding, string? declaredVersion)
     {
         Lines = lines;
         Encoding = encoding;
+        DeclaredVersion = declaredVersion;
     }
 
     public IReadOnlyList<string> Lines { get; }
     public string Encoding { get; }
-    public string? DeclaredVersion { get; internal set; }
+    public string? DeclaredVersion { get; }
 
     public IReadOnlyList<ContextLine> Context(int line, int radius = 3)
     {

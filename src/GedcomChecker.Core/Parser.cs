@@ -14,9 +14,9 @@ internal static partial class Parser
         var lines = text.Split(["\r\n", "\n\r", "\r", "\n"], StringSplitOptions.None);
         if (lines[^1].Length == 0)
             Array.Resize(ref lines, lines.Length - 1);
-        var version = requestedVersion ?? GedcomVersions.FromDeclaration(ReadHeaderVersion(lines, cancellationToken))
-            ?? GedcomVersion.V551;
-        var result = new Dataset(new GedcomDocument(lines, encoding), version);
+        var declaration = ReadHeaderVersion(lines, cancellationToken);
+        var version = requestedVersion ?? GedcomVersions.FromDeclaration(declaration) ?? GedcomVersion.V551;
+        var result = new Dataset(new GedcomDocument(lines, encoding, declaration), version);
         var parents = new List<Node>();
         var previousLevel = -1;
         Node? previous = null;
@@ -96,7 +96,7 @@ internal static partial class Parser
 
     private static string? ReadHeaderVersion(string[] lines, CancellationToken cancellationToken)
     {
-        var head = Array.IndexOf(lines, "0 HEAD");
+        var head = Array.FindIndex(lines, IsHeader);
         if (head < 0)
             return null;
 
@@ -105,7 +105,8 @@ internal static partial class Parser
         {
             cancellationToken.ThrowIfCancellationRequested();
             var match = LinePattern().Match(lines[i]);
-            if (!match.Success || !int.TryParse(match.Groups["level"].ValueSpan, NumberStyles.None,
+            if (!match.Success || HasForbiddenCharacters(lines[i], GedcomVersion.V551) ||
+                !int.TryParse(match.Groups["level"].ValueSpan, NumberStyles.None,
                     CultureInfo.InvariantCulture, out var level))
                 continue;
 
@@ -124,6 +125,16 @@ internal static partial class Parser
             }
         }
         return null;
+    }
+
+    private static bool IsHeader(string line)
+    {
+        if (!line.Contains(" HEAD", StringComparison.Ordinal))
+            return false;
+        var match = LinePattern().Match(line);
+        return match.Success && match.Groups["tag"].ValueSpan.SequenceEqual("HEAD") &&
+            int.TryParse(match.Groups["level"].ValueSpan, NumberStyles.None, CultureInfo.InvariantCulture, out var level) &&
+            level == 0 && !HasForbiddenCharacters(line, GedcomVersion.V551);
     }
 
     internal static bool IsPointer(string value) =>

@@ -3,8 +3,10 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <Description>Lokale GEDCOM-regler, rådgivning, fuldstændighed og rapporter.</Description>
   </PropertyGroup>
   <ItemGroup>
+    <None Update="Grammar/LICENSE-gedcom7.txt" Pack="true" PackagePath="licenser/" />
     <EmbeddedResource Include="Grammar/*.tsv" />
   </ItemGroup>
 </Project>

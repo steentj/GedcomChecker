@@ -1,0 +1,35 @@
+name: Byg og afprøv GEDCOM Checker
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  platform:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet restore --locked-mode
+      - run: dotnet test -c Release --no-restore
+      - name: Byg og kontrollér macOS-pakken
+        if: runner.os == 'macOS'
+        run: |
+          ./scripts/byg-macos.sh
+          codesign --verify --strict bin/GedcomChecker.app
+      - name: Byg den selvstændige Windows-app
+        if: runner.os == 'Windows'
+        run: dotnet publish src/GedcomChecker.App -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=embedded -o bin/windows

@@ -983,4 +983,6 @@
   <data name="ViewMenu" xml:space="preserve">
     <value>Vis</value>
   </data>
+  <data name="CancelAnalysis" xml:space="preserve"><value>Annullér analyse</value></data>
+  <data name="AnalysisCanceled" xml:space="preserve"><value>Analysen blev annulleret.</value></data>
 </root>

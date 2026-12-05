@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:GedcomChecker.App.ViewModels" xmlns:core="using:GedcomChecker.Core"
-             x:Class="GedcomChecker.App.Views.ValidationView" x:Name="ValidationRoot" x:DataType="vm:WorkspaceViewModel">
+             xmlns:vm="using:GedcomChecker.Presentation.ViewModels" xmlns:core="using:GedcomChecker.Core"
+             x:Class="GedcomChecker.Presentation.Views.ValidationView" x:Name="ValidationRoot" x:DataType="vm:WorkspaceViewModel">
   <UserControl.Styles>
     <Style Selector="ToggleButton.findingDisclosure:checked /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.findingDisclosure:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource ActionFill}"/>

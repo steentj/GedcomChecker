@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GedcomChecker.Core;
 
-namespace GedcomChecker.App.ViewModels;
+namespace GedcomChecker.Presentation.ViewModels;
 
 public sealed partial class WorkspaceViewModel : ObservableObject
 {
@@ -26,9 +26,10 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     private object[] statusArguments = [];
     private CancellationTokenSource? currentAnalysis;
 
-    public WorkspaceViewModel(IWorkspaceFiles files)
+    public WorkspaceViewModel(IWorkspaceFiles files, bool allowLanguageSelection = true)
     {
         this.files = files;
+        AllowLanguageSelection = allowLanguageSelection;
         ScoreToggles = Enum.GetValues<ScoreCategory>().Select(category => new ScoreToggle(category, CalculateScores)).ToArray();
         Refresh();
     }
@@ -101,6 +102,8 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     public string StatusNote => Texts.Get(statusKey, statusArguments);
     public bool IsProcessing => statusKey is "Busy" or "ExportBusy";
     public bool HasExportCollision => statusKey == "SaveCollision";
+    public bool CanCancelAnalysis => statusKey == "Busy";
+    public bool AllowLanguageSelection { get; }
     public bool CanExportReport => CanWork && HasAnalysis;
     public bool CanSaveShownAdvice => CanExportReport && !AdviceEmpty;
     public bool HasAnalysis => analysis is not null;
@@ -250,6 +253,9 @@ public sealed partial class WorkspaceViewModel : ObservableObject
         SetStatus("Copied");
     }
 
+    [RelayCommand]
+    public void CancelAnalysis() => currentAnalysis?.Cancel();
+
     public Task LoadAsync(string filePath) => LoadAsync(filePath, null);
 
     private async Task LoadAsync(string filePath, GedcomVersion? requestedVersion)
@@ -263,6 +269,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject
         try
         {
             var result = await validator.AnalyzeAsync(filePath, requestedVersion, cancellation.Token);
+            cancellation.Token.ThrowIfCancellationRequested();
             if (currentAnalysis != cancellation)
                 return;
             analysis = result;
@@ -276,6 +283,8 @@ public sealed partial class WorkspaceViewModel : ObservableObject
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
         {
+            if (currentAnalysis == cancellation)
+                SetStatus("AnalysisCanceled");
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -497,7 +506,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject
             retryExport = null;
         statusKey = key;
         statusArguments = arguments;
-        NotifyOptions(nameof(StatusNote), nameof(IsProcessing), nameof(HasExportCollision));
+        NotifyOptions(nameof(StatusNote), nameof(IsProcessing), nameof(CanCancelAnalysis), nameof(HasExportCollision));
         RetryExportCommand.NotifyCanExecuteChanged();
     }
 

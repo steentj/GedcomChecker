@@ -1,6 +1,6 @@
 using Avalonia.Controls.Primitives;
 
-namespace GedcomChecker.App.Views;
+namespace GedcomChecker.Presentation.Views;
 
 public sealed class SegmentButton : ToggleButton
 {

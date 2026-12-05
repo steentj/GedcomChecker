@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 
-namespace GedcomChecker.App.Views;
+namespace GedcomChecker.Presentation.Views;
 
 public sealed partial class AdvisorView : UserControl
 {

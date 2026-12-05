@@ -48,3 +48,9 @@ Testene dækker de 36 regler, indlæsning af fejlbehæftede filer, tre versionsp
 ## Fortolkning af fund
 
 Rådgiveren finder mønstre i tags og tekst. Stedgrupper bygger på normaliseret stavning, nogle kendte danske varianter og forskelle i stedhierarki. Brug linjerne i inspektøren til at kontrollere, at en gruppe faktisk handler om det samme sted eller den samme oplysning. Kronologikontrollen sammenligner de tidligste og seneste mulige datoer, når der kan udledes et gregoriansk interval.
+
+## Delte biblioteker
+
+`GedcomChecker.Core` indeholder analysen og rapporterne. `GedcomChecker.Presentation` indeholder de fælles Avalonia-visninger. Begge samles som NuGet-pakker fra samme versionstag og bruges af [SlægtsAssistenten](https://github.com/steentj/SlaegtAssistent). Den selvstændige app bygger direkte mod projekterne her.
+
+Se [bygning og udgivelse](dokumentation/Udgivelse.md) for pakker, appfiler og CI.

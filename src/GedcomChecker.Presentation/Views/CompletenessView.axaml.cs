@@ -1,8 +1,8 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using GedcomChecker.App.ViewModels;
+using GedcomChecker.Presentation.ViewModels;
 
-namespace GedcomChecker.App.Views;
+namespace GedcomChecker.Presentation.Views;
 
 public sealed partial class CompletenessView : UserControl
 {

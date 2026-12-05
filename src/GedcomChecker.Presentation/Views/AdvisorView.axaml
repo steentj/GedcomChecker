@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:GedcomChecker.App.ViewModels" 
-             x:Class="GedcomChecker.App.Views.AdvisorView" x:DataType="vm:WorkspaceViewModel">
+             xmlns:vm="using:GedcomChecker.Presentation.ViewModels"
+             x:Class="GedcomChecker.Presentation.Views.AdvisorView" x:DataType="vm:WorkspaceViewModel">
   <Grid ColumnDefinitions="178,*,300">
     <Border Classes="sidebar">
       <ScrollViewer HorizontalScrollBarVisibility="Disabled">

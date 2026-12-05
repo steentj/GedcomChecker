@@ -93,8 +93,7 @@ internal static class SyntaxRules
     {
         if (head is null)
             return;
-        var gedc = head.Child("GEDC");
-        data.Document.DeclaredVersion = gedc?.Data("VERS");
+        var gedc = head.WithTag("GEDC").FirstOrDefault(node => node.Level == 1);
         if (data.Version != GedcomVersion.V70)
         {
             Require(data, head, "SOUR");
@@ -106,11 +105,12 @@ internal static class SyntaxRules
             data.Add("SYN-005", Severity.Error, head, ".Missing", "HEAD", "GEDC");
             return;
         }
-        Require(data, gedc, "VERS");
         if (data.Version != GedcomVersion.V70)
             Require(data, gedc, "FORM");
-        if (gedc.Child("VERS") is { } version && !string.IsNullOrWhiteSpace(version.Value) &&
-            GedcomVersions.FromDeclaration(version.Value) != data.Version)
+        var version = gedc.WithTag("VERS").FirstOrDefault(node => node.Level == 2);
+        if (version is null || string.IsNullOrWhiteSpace(version.Value))
+            data.Add("SYN-005", Severity.Error, version ?? gedc, ".Missing", "GEDC", "VERS");
+        else if (GedcomVersions.FromDeclaration(version.Value) != data.Version)
             data.Add("SYN-005", Severity.Error, version, ".Version", version.Value, GedcomVersions.Name(data.Version));
     }
 

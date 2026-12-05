@@ -2,7 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 
-namespace GedcomChecker.App.Views;
+namespace GedcomChecker.Presentation.Views;
 
 public sealed partial class ValidationView : UserControl
 {

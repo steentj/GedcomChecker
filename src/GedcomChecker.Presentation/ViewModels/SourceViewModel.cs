@@ -2,7 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GedcomChecker.Core;
 
-namespace GedcomChecker.App.ViewModels;
+namespace GedcomChecker.Presentation.ViewModels;
 
 public sealed partial class SourceViewModel(Texts texts, GedcomDocument document, string fileName, int line) : ObservableObject
 {

@@ -2,6 +2,9 @@
         xmlns:core="using:GedcomChecker.Core" x:Class="GedcomChecker.App.Views.IntroductionWindow"
         x:DataType="core:Texts" Title="{Binding [IntroTitle]}" Width="620" Height="545" MinWidth="420" MinHeight="340"
         Icon="/Assets/GedcomValidator.ico" WindowStartupLocation="CenterOwner">
+  <Window.Styles>
+    <StyleInclude Source="avares://GedcomChecker.Presentation/Views/GedcomStyles.axaml"/>
+  </Window.Styles>
   <Window.KeyBindings>
     <KeyBinding Gesture="Escape" Command="{Binding #CloseButton.Command}"/>
   </Window.KeyBindings>

@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace GedcomChecker.Core;
 
@@ -9,23 +10,11 @@ public static class ReportWriter
     {
         if (format == ExportFormat.Json)
         {
-            var report = new
-            {
-                FileName = fileName,
-                analysis.Document.Encoding,
-                GedcomVersion = GedcomVersions.Name(analysis.Version),
-                Findings = analysis.Findings.Select(finding => new
-                {
-                    finding.RuleId,
-                    Category = finding.Category.ToString(),
-                    Severity = finding.Severity.ToString(),
-                    finding.Line,
-                    finding.RecordXref,
-                    Message = texts.Message(finding),
-                    StandardReference = texts.StandardReference(finding)
-                })
-            };
-            return JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true });
+            var findings = analysis.Findings.Select(finding => new ValidationReportFinding(
+                finding.RuleId, finding.Category.ToString(), finding.Severity.ToString(), finding.Line,
+                finding.RecordXref, texts.Message(finding), texts.StandardReference(finding)));
+            var report = new ValidationReport(fileName, analysis.Document.Encoding, GedcomVersions.Name(analysis.Version), findings);
+            return JsonSerializer.Serialize(report, ReportJsonContext.Default.ValidationReport);
         }
 
         var result = new StringBuilder().Append("# ").AppendLine(texts.Get("ReportTitle"))
@@ -133,3 +122,13 @@ public sealed class ExportDestinationExistsException : IOException
     {
     }
 }
+
+internal sealed record ValidationReport(string FileName, string Encoding, string GedcomVersion,
+    IEnumerable<ValidationReportFinding> Findings);
+
+internal sealed record ValidationReportFinding(string RuleId, string Category, string Severity, int? Line,
+    string? RecordXref, string Message, string? StandardReference);
+
+[JsonSourceGenerationOptions(WriteIndented = true)]
+[JsonSerializable(typeof(ValidationReport))]
+internal sealed partial class ReportJsonContext : JsonSerializerContext;

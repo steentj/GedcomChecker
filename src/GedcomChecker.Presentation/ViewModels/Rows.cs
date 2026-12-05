@@ -1,7 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using GedcomChecker.Core;
 
-namespace GedcomChecker.App.ViewModels;
+namespace GedcomChecker.Presentation.ViewModels;
 
 public sealed record Metric(string Label, string Value, string Tone = "neutral");
 public sealed partial class FilterRow : ObservableObject

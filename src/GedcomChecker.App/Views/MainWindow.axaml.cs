@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using CommunityToolkit.Mvvm.Input;
-using GedcomChecker.App.ViewModels;
+using GedcomChecker.Presentation.ViewModels;
 
 namespace GedcomChecker.App.Views;
 
@@ -25,6 +25,7 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Closed += (_, _) => workspace?.CancelAnalysis();
         var mac = OperatingSystem.IsMacOS();
         WindowMenu.IsVisible = !mac;
         if (!mac)

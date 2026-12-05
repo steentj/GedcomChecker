@@ -1,12 +1,12 @@
 using Avalonia.Controls;
 using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
-using GedcomChecker.App.ViewModels;
+using GedcomChecker.Presentation.ViewModels;
 using GedcomChecker.Core;
 
-namespace GedcomChecker.App.Views;
+namespace GedcomChecker.Presentation.Views;
 
-internal sealed class DesktopFiles(Window owner) : IWorkspaceFiles
+public sealed class DesktopFiles(Window owner) : IWorkspaceFiles
 {
     public async Task<string?> OpenAsync(Texts texts)
     {

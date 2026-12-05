@@ -314,11 +314,19 @@
           "Avalonia.Desktop": "[12.1.5, )",
           "Avalonia.Themes.Fluent": "[12.1.5, )",
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "GedcomChecker.Core": "[1.0.0, )"
+          "GedcomChecker.Presentation": "[1.0.0, )"
         }
       },
       "gedcomchecker.core": {
         "type": "Project"
+      },
+      "gedcomchecker.presentation": {
+        "type": "Project",
+        "dependencies": {
+          "Avalonia": "[12.1.5, )",
+          "CommunityToolkit.Mvvm": "[8.4.2, )",
+          "GedcomChecker.Core": "[1.0.0, )"
+        }
       }
     }
   }

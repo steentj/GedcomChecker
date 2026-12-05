@@ -2,8 +2,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using GedcomChecker.App.ViewModels;
+using GedcomChecker.Presentation.ViewModels;
 using GedcomChecker.App.Views;
+using GedcomChecker.Presentation.Views;
 using GedcomChecker.Core;
 
 namespace GedcomChecker.App;

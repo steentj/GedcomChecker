@@ -1,6 +1,6 @@
 using GedcomChecker.Core;
 
-namespace GedcomChecker.App.ViewModels;
+namespace GedcomChecker.Presentation.ViewModels;
 
 public interface IWorkspaceFiles
 {

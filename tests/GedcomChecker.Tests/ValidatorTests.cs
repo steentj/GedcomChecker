@@ -166,6 +166,33 @@ public sealed class ValidatorTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void AutomatiskProfilBrugerDenFørsteHovedpostVedGentagetHead()
+    {
+        var data = Encoding.UTF8.GetBytes("0 HEAD ugyldig værdi\n1 GEDC\n2 VERS 7.0.18\n0 HEAD\n1 GEDC\n2 VERS 5.5\n0 TRLR\n");
+
+        var result = Validator.Analyze(data);
+
+        result.Version.Should().Be(GedcomVersion.V70);
+        result.Document.DeclaredVersion.Should().Be("7.0.18");
+        result.Findings.Should().Contain(finding => finding.MessageKey == "SYN-004.Repeated" && finding.Line == 4);
+        result.Findings.Should().NotContain(finding => finding.MessageKey == "SYN-005.Version" && finding.Line == 3);
+    }
+
+    [Fact]
+    public void VersionsfeltPåForkertNiveauVælgerIkkeEnProfil()
+    {
+        var data = Encoding.UTF8.GetBytes("0 HEAD\n1 GEDC\n3 VERS 7.0.18\n0 TRLR\n");
+
+        var result = Validator.Analyze(data);
+
+        result.Version.Should().Be(GedcomVersion.V551);
+        result.Document.DeclaredVersion.Should().BeNull();
+        result.Findings.Should().Contain(finding => finding.MessageKey == "SYN-002.Jump" && finding.Line == 3);
+        result.Findings.Should().Contain(finding => finding.MessageKey == "SYN-005.Missing" && finding.Line == 2 &&
+            finding.MessageArgs.SequenceEqual(new object[] { "GEDC", "VERS" }));
+    }
+
+    [Fact]
     public void EksplicitProfilKanOverskriveDeklarationen()
     {
         var data = Encoding.UTF8.GetBytes("0 HEAD\n1 GEDC\n2 VERS 7.0.18\n0 TRLR\n");
