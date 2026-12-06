@@ -14,7 +14,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     private readonly IWorkspaceFiles files;
     private readonly Validator validator = new();
     private readonly Dictionary<AdvisorGroup, AdvisorVariant> choices = [];
-    private readonly HashSet<Finding> expandedGroups = new(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<object> expandedGroups = [];
     private IReadOnlyList<FindingRow> findingRows = [];
     private IReadOnlyList<AdviceRow> adviceRows = [];
     private IReadOnlyList<ScoreRow> scoreRows = [];
@@ -203,13 +203,13 @@ public sealed partial class WorkspaceViewModel : ObservableObject
         {
             for (var i = 0; i < group.Occurrences.Count; i++)
                 FindingEntries.RemoveAt(index + 1);
-            expandedGroups.Remove(group.Row.Finding);
+            expandedGroups.Remove(group.GroupIdentity);
         }
         else
         {
             foreach (var occurrence in group.CreateChildren())
                 FindingEntries.Insert(++index, occurrence);
-            expandedGroups.Add(group.Row.Finding);
+            expandedGroups.Add(group.GroupIdentity);
         }
         group.IsExpanded = !group.IsExpanded;
     }
@@ -375,6 +375,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject
             toggle.Label = Texts[toggle.Category.ToString()];
 
         findingRows = analysis?.Findings.Where(finding => finding.Category != Category.Advisor)
+            .OrderBy(finding => finding.ReportPriority).ThenBy(finding => finding.Severity)
             .Select(finding => new FindingRow(finding, Texts)).ToArray() ?? [];
         adviceRows = analysis?.Advice.Select(group => new AdviceRow(group, Texts)).ToArray() ?? [];
         CalculateScores();
@@ -399,18 +400,18 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     {
         var previous = SelectedFindingEntry;
         var groups = findingRows.Where(row => MatchesFinding(row, FindingFilter, SeverityFilter))
-            .GroupBy(row => (row.Finding.Category, row.Finding.Severity, row.Rule, row.Finding.MessageKey, row.Message, row.StandardReference));
+            .GroupBy(row => row.Finding.ReportSectionKey is { } section
+                ? (row.Finding.Category, row.Finding.Severity, row.Rule, section, "", (string?)null)
+                : (row.Finding.Category, row.Finding.Severity, row.Rule, row.Finding.MessageKey, row.Message, row.StandardReference));
 
         var entries = new List<FindingListItem>();
         foreach (var group in groups)
         {
             var first = group.First();
-            if (group.Skip(1).Any())
+            if (first.Finding.ReportSectionKey is not null || group.Skip(1).Any())
             {
-                var entry = new FindingListItem(first, group.ToArray())
-                {
-                    IsExpanded = expandedGroups.Contains(first.Finding)
-                };
+                var entry = new FindingListItem(first, group.ToArray());
+                entry.IsExpanded = expandedGroups.Contains(entry.GroupIdentity);
                 entries.Add(entry);
                 if (entry.IsExpanded)
                     entries.AddRange(entry.CreateChildren());
@@ -423,7 +424,9 @@ public sealed partial class WorkspaceViewModel : ObservableObject
 
         FindingEntries = new ObservableCollection<FindingListItem>(entries);
         SelectedFindingEntry = entries.FirstOrDefault(entry => previous is not null &&
-            ReferenceEquals(entry.Row.Finding, previous.Row.Finding) && entry.IsGroup == previous.IsGroup)
+            entry.IsGroup == previous.IsGroup &&
+            (entry.IsGroup ? Equals(entry.GroupIdentity, previous.GroupIdentity)
+                : ReferenceEquals(entry.Row.Finding, previous.Row.Finding)))
             ?? entries.FirstOrDefault();
         SetOptions(FindingFilters, FindingLabels, index => findingRows.Count(row =>
             MatchesFinding(row, index, SeverityFilter)), "FindingFilterCount");

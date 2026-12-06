@@ -8,9 +8,11 @@ public static class ReportWriter
 {
     public static string Report(Analysis analysis, string fileName, ExportFormat format, Texts texts)
     {
+        var orderedFindings = analysis.Findings.OrderBy(finding => finding.ReportPriority)
+            .ThenBy(finding => finding.Severity);
         if (format == ExportFormat.Json)
         {
-            var findings = analysis.Findings.Select(finding => new ValidationReportFinding(
+            var findings = orderedFindings.Select(finding => new ValidationReportFinding(
                 finding.RuleId, finding.Category.ToString(), finding.Severity.ToString(), finding.Line,
                 finding.RecordXref, texts.Message(finding), texts.StandardReference(finding)));
             var report = new ValidationReport(fileName, analysis.Document.Encoding, GedcomVersions.Name(analysis.Version), findings);
@@ -19,13 +21,31 @@ public static class ReportWriter
 
         var result = new StringBuilder().Append("# ").AppendLine(texts.Get("ReportTitle"))
             .AppendLine().AppendLine(Markdown(fileName)).AppendLine();
-        Table(result, texts.Get("Rule"), texts.Get("Severity"), texts.Get("Check"), texts.Get("Line"),
-            texts.Get("Record"), texts.Get("Message"), texts.Get("StandardReference"));
-        foreach (var finding in analysis.Findings)
-            MarkdownRow(result, finding.RuleId, texts.Get(finding.Severity.ToString()),
-                texts.Get(finding.Category.ToString()), finding.Line?.ToString(texts.Culture) ?? "",
-                finding.RecordXref ?? "", texts.Message(finding), texts.StandardReference(finding) ?? "");
+        if (analysis.Findings.Count == 0)
+            WriteHeadings();
+
+        foreach (var section in orderedFindings.GroupBy(finding => finding.ReportSectionKey))
+        {
+            if (section.Key is { } heading)
+            {
+                result.Append("<details><summary>").Append(Markdown(texts[heading])).Append(" · ")
+                    .Append(Markdown(texts.Get("FindingGroupCount", section.Count()))).AppendLine("</summary>").AppendLine();
+            }
+
+            WriteHeadings();
+            foreach (var finding in section)
+                MarkdownRow(result, finding.RuleId, texts[finding.Severity.ToString()], texts[finding.Category.ToString()],
+                    finding.Line?.ToString(texts.Culture) ?? "", finding.RecordXref ?? "", texts.Message(finding),
+                    texts.StandardReference(finding) ?? "");
+
+            result.AppendLine();
+            if (section.Key is not null)
+                result.AppendLine("</details>").AppendLine();
+        }
         return result.ToString();
+
+        void WriteHeadings() => Table(result, texts["Rule"], texts["Severity"], texts["Check"], texts["Line"],
+            texts["Record"], texts["Message"], texts["StandardReference"]);
     }
 
     public static string Checklist(IEnumerable<AdvisorGroup> groups,

@@ -111,6 +111,15 @@
   <data name="Results" xml:space="preserve">
     <value>Resultater</value>
   </data>
+  <data name="InvalidDateFormats" xml:space="preserve">
+    <value>Ugyldige datoformater</value>
+  </data>
+  <data name="CustomTags" xml:space="preserve">
+    <value>Brugerdefinerede tags</value>
+  </data>
+  <data name="CustomTags.Guidance" xml:space="preserve">
+    <value>Tags med indledende understregning er udvidelser fra slægtsprogrammet. De kræver ingen rettelse.</value>
+  </data>
   <data name="FindingGroupCount" xml:space="preserve">
     <value>{0:N0} fund</value>
   </data>

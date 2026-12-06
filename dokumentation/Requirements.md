@@ -23,6 +23,8 @@ Ved åbning vælger appen kontrolprofilen ud fra `HEAD → GEDC → VERS`. Dekla
 
 I fanen **Validering** samles gentagelser af samme fund i en sammenfoldet række med antal og en pil. Hver forekomst kan vælges efter udfoldning og viser sin egen linje, postreference og filkontekst. Filtertal og eksport opgøres fortsat pr. forekomst.
 
+Fejl og advarsler om slægtsdata, som brugeren typisk kan rette i kildeprogrammet, står først. Alle ugyldige datoformater samles i én gruppe, og brugerdefinerede tags vises som tip i én gruppe nederst. Grupperne starter sammenfoldet, også ved én forekomst. Markdown viser tilsvarende udfoldelige afsnit, og JSON bevarer en flad liste med samme prioritering.
+
 ## Henvisninger til GEDCOM-standarden
 
 Valideringsfund, der henviser til et krav i GEDCOM, viser standardens udgave, side og regel ved det valgte fund. Henvisningen følger kontrolprofilen og medtages i Markdown- og JSON-rapporterne. Fejl fra validatorens egne datakontroller forklares som sådanne.

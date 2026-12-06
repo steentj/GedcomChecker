@@ -57,3 +57,7 @@ Windows x64 blev publiceret på macOS. Kørsel på Windows, Windows’ kontrastt
 - Ydelsesprøven læste og analyserede 100.000 personer og 50.000 familier på 1,86 sekunder på udviklingsmaskinens Apple Silicon.
 - Den lokalt signerede macOS-pakke bestod signaturkontrollen. Med en aktiv skærm bekræftede macOS' tilgængelighedsgrænseflade filåbning med Cmd+O for `fejl.ged` og `ren.ged`, genvalidering med Cmd+R og skift mellem alle tre faner med Cmd+1–3. Opstart uden en aktiv skærm ramte en kendt Avalonia-fejl i gengivelsen. [Avalonia-fejlrapport](https://github.com/AvaloniaUI/Avalonia/issues/18895)
 - Windows x64 blev bygget som en selvstændig `.exe` på macOS. Kørsel på Windows, Windows’ kontrasttema og oplæsning med VoiceOver og Narrator er fortsat uprøvet.
+
+## Prioritering af valideringsfund
+
+Kontrollér en blandet fil med fejl i slægtsdata, eksportfejl, forskellige ugyldige datoer og forskellige brugerdefinerede tags. Se at fejl i slægtsdata står øverst, at datoer og tags kan foldes ud hver for sig, og at tags ligger nederst og vises under tip. Se at Markdown og JSON bevarer alle forekomster.

@@ -157,9 +157,9 @@
                 <TextBlock Classes="section" Margin="0" Text="{Binding InspectedFinding.Category}"/>
                 <TextBlock Classes="mono" Text="{Binding InspectedFinding.Rule}"/>
               </StackPanel>
-              <SelectableTextBlock Classes="heading" Text="{Binding InspectedFinding.Message}" TextWrapping="Wrap"/>
+              <SelectableTextBlock Classes="heading" Text="{Binding SelectedFindingEntry.Summary}" TextWrapping="Wrap"/>
             </StackPanel>
-            <StackPanel Spacing="4" IsVisible="{Binding InspectedFinding.HasStandardReference}">
+            <StackPanel Spacing="4" IsVisible="{Binding SelectedFindingEntry.HasStandardReference}">
               <TextBlock FontWeight="SemiBold" Text="{Binding Texts[StandardReference]}"/>
               <SelectableTextBlock Text="{Binding InspectedFinding.StandardReference}" TextWrapping="Wrap"/>
             </StackPanel>

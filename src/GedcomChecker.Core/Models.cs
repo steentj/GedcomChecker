@@ -14,6 +14,22 @@ public sealed record Finding(
 {
     internal GedcomDocument? Document { get; init; }
     internal StandardReference? StandardReference { get; init; }
+    public string? ReportSectionKey => MessageKey switch
+    {
+        "SYN-008" => "InvalidDateFormats",
+        "SYN-006.Extension" => "CustomTags",
+        _ => null
+    };
+
+    public int ReportPriority => ReportSectionKey switch
+    {
+        "CustomTags" => 4,
+        "InvalidDateFormats" => 3,
+        _ when Category == Category.Advisor || Severity == Severity.Tip => 2,
+        _ when Category == Category.Semantic || RuleId == "SYN-009" => 0,
+        _ => 1
+    };
+
     public IReadOnlyList<ContextLine> ContextLines => Line is int number
         ? Document?.Context(number) ?? []
         : [];

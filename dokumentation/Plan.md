@@ -29,3 +29,7 @@ Sidetal følger de trykte sidetal i [GEDCOM 5.5](https://gedcom.io/specification
 ## Rettelser efter GUI-gennemgangen
 
 Saml indlæsnings- og eksportstatus, og adskil status fra filmetadata. Knyt tomtilstande og filtertal til deres faktiske datagrundlag. Opdatér fundliste, inspektør, menuer og temafarver, og afprøv den byggede macOS-pakke.
+
+## Prioritering af valideringsfund
+
+Brug regel-id og beskednøgle til prioritering og fælles grupper i arbejdsfladen og rapporterne. Genbrug de eksisterende udfoldelige rækker og bevar linje, postreference og vejledning for hver forekomst.

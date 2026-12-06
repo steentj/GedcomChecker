@@ -111,6 +111,15 @@
   <data name="Results" xml:space="preserve">
     <value>Results</value>
   </data>
+  <data name="InvalidDateFormats" xml:space="preserve">
+    <value>Invalid date formats</value>
+  </data>
+  <data name="CustomTags" xml:space="preserve">
+    <value>Custom tags</value>
+  </data>
+  <data name="CustomTags.Guidance" xml:space="preserve">
+    <value>Tags beginning with an underscore are extensions from the genealogy program. They require no correction.</value>
+  </data>
   <data name="FindingGroupCount" xml:space="preserve">
     <value>{0:N0} findings</value>
   </data>

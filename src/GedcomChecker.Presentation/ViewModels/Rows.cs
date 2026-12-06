@@ -19,7 +19,7 @@ public sealed record FindingRow(Finding Finding, Texts Texts)
     public string Line => Finding.Line?.ToString(Texts.Culture) ?? Texts["Unavailable"];
     public string Xref => Finding.RecordXref ?? Texts["Unavailable"];
     public string Message => Texts.Message(Finding);
-    public string Guidance => Texts[Finding.Guidance];
+    public string Guidance => Texts[Finding.ReportSectionKey == "CustomTags" ? "CustomTags.Guidance" : Finding.Guidance];
     public string? StandardReference { get; } = Texts.StandardReference(Finding);
     public bool HasStandardReference => StandardReference is not null;
     public IReadOnlyList<ContextLine> Context => Finding.ContextLines;
@@ -31,19 +31,22 @@ public sealed partial class FindingListItem(
 {
     public FindingRow Row { get; } = row;
     internal IReadOnlyList<FindingRow> Occurrences { get; } = occurrences ?? [];
-    public bool IsGroup => Occurrences.Count > 1;
+    internal object GroupIdentity => (object?)Row.Finding.ReportSectionKey ?? Row.Finding;
+    public bool IsGroup => Occurrences.Count > 0;
+    public string Summary => IsGroup && Row.Finding.ReportSectionKey is { } section ? Row.Texts[section] : Row.Message;
+    public bool HasStandardReference => Row.HasStandardReference && !(IsGroup && Row.Finding.ReportSectionKey is not null);
     public bool IsOccurrence { get; } = isOccurrence;
     public string Line => IsGroup ? "" : Row.Line;
     public string Xref => IsGroup ? "" : Row.Xref;
     public string Message => IsOccurrence
         ? Row.Context.FirstOrDefault(line => line.IsSelected)?.Text ?? Row.Message
-        : Row.Message;
+        : Summary;
     public string CountLabel => Row.Texts.Get("FindingGroupCount", Occurrences.Count);
     public string AccessibleLabel => IsGroup
-        ? Row.Texts.Get("FindingGroupLabel", Row.Message, CountLabel)
+        ? Row.Texts.Get("FindingGroupLabel", Summary, CountLabel)
         : Row.Texts.Get("FindingEntryLabel", Message, Line, Xref);
     public string DisclosureLabel => Row.Texts.Get(IsExpanded ? "CollapseFindingGroup" : "ExpandFindingGroup",
-        Occurrences.Count, Row.Message);
+        Occurrences.Count, Summary);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(DisclosureLabel))]

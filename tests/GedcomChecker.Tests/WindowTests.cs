@@ -252,6 +252,90 @@ public sealed class WindowTests
         }, CancellationToken.None);
 
     [Fact]
+    public Task RetteligeFundStårFørstOgDatoerOgTagsSamlesPåTværsAfVærdier() => Session.Value.Dispatch(async () =>
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".ged");
+        var files = new TestFiles { InputPath = path };
+        var workspace = new WorkspaceViewModel(files);
+        var markdownPath = Path.ChangeExtension(files.ExportPath, ".md");
+        try
+        {
+            await File.WriteAllTextAsync(path, """
+                0 HEAD
+                1 GEDC
+                2 VERS 7.0.18
+                1 _EKSPORT
+                0 @I1@ INDI
+                1 BIRT
+                2 DATE 31 FEB 1900
+                2 CREA
+                1 DEAT
+                2 DATE 25/2/1950
+                1 _PERSON
+                0 @I2@ INDI
+                1 BIRT
+                2 DATE 2 FEB 1915
+                1 DEAT
+                2 DATE 1 JAN 1900
+                0 TRLR
+                """);
+            await workspace.OpenCommand.ExecuteAsync(null);
+
+            workspace.FindingEntries.First().Row.Rule.Should().Be("SEM-004");
+            var dates = workspace.FindingEntries.Should().ContainSingle(entry => entry.Row.Rule == "SYN-008").Which;
+            var tags = workspace.FindingEntries.Last();
+            dates.Message.Should().Be("Ugyldige datoformater");
+            tags.Message.Should().Be("Brugerdefinerede tags");
+            foreach (var group in new[] { dates, tags })
+            {
+                group.IsGroup.Should().BeTrue();
+                group.IsExpanded.Should().BeFalse();
+                group.CountLabel.Should().Be("2 fund");
+            }
+
+            workspace.ToggleFindingGroupCommand.Execute(dates);
+            var firstDate = workspace.FindingEntries[workspace.FindingEntries.IndexOf(dates) + 1];
+            workspace.SelectedFindingEntry = firstDate;
+            workspace.SelectedFinding!.Finding.Line.Should().Be(7);
+            workspace.SelectedFinding.Xref.Should().Be("@I1@");
+            workspace.ToggleFindingGroupCommand.Execute(tags);
+            workspace.FindingEntries.TakeLast(2).Select(entry => entry.Message)
+                .Should().Equal("1 _EKSPORT", "1 _PERSON");
+
+            workspace.SeverityFilter = 1;
+            workspace.FindingEntries.Should().NotContain(entry => entry.Row.Finding.MessageKey == "SYN-006.Extension");
+            workspace.SeverityFilter = 3;
+            workspace.FindingEntries.Last(entry => entry.IsGroup).Message.Should().Be("Brugerdefinerede tags");
+            workspace.SeverityFilter = 0;
+
+            files.SavePaths.Enqueue(markdownPath);
+            await workspace.ExportMarkdownCommand.ExecuteAsync(null);
+            var report = await File.ReadAllTextAsync(markdownPath);
+            report.Should().Contain("<summary>Ugyldige datoformater · 2 fund</summary>")
+                .And.Contain("31 FEB 1900").And.Contain("25/2/1950");
+            report.IndexOf("SEM-004", StringComparison.Ordinal).Should().BeLessThan(report.IndexOf("SYN-006", StringComparison.Ordinal));
+            report.IndexOf("<summary>Brugerdefinerede tags", StringComparison.Ordinal)
+                .Should().BeGreaterThan(report.IndexOf("<summary>Ugyldige datoformater", StringComparison.Ordinal));
+
+            await workspace.ExportJsonCommand.ExecuteAsync(null);
+            using var json = System.Text.Json.JsonDocument.Parse(await File.ReadAllTextAsync(files.ExportPath));
+            var findings = json.RootElement.GetProperty("Findings").EnumerateArray().ToArray();
+            findings[0].GetProperty("RuleId").GetString().Should().Be("SEM-004");
+            findings.TakeLast(2).Select(finding => finding.GetProperty("Severity").GetString())
+                .Should().Equal("Tip", "Tip");
+            findings.TakeLast(2).Select(finding => finding.GetProperty("Line").GetInt32())
+                .Should().Equal(4, 11);
+        }
+        finally
+        {
+            File.Delete(path);
+            File.Delete(markdownPath);
+            File.Delete(files.ExportPath);
+        }
+        return true;
+    }, CancellationToken.None);
+
+    [Fact]
     public Task GentagneFundFoldesUdSomValgbarePoster() => Session.Value.Dispatch(async () =>
     {
         const int repeatCount = 1826;
