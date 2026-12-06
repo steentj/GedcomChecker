@@ -30,7 +30,7 @@ internal static partial class Parser
             if (!match.Success || match.Groups["tag"].ValueSpan.SequenceEqual("_") || HasForbiddenCharacters(raw, version))
             {
                 result.Findings.Add(result.Create("SYN-001", Severity.Error, number,
-                    parents.Count == 0 ? null : parents[0].Xref, ""));
+                    parents.Count == 0 ? null : parents[0].Xref, "") with { RecordTag = parents.FirstOrDefault()?.Tag });
                 continue;
             }
 
@@ -38,7 +38,7 @@ internal static partial class Parser
             if (!int.TryParse(levelToken, NumberStyles.None, CultureInfo.InvariantCulture, out var level))
             {
                 result.Findings.Add(result.Create("SYN-002", Severity.Error, number,
-                    parents.Count == 0 ? null : parents[0].Xref, ".Level", levelToken));
+                    parents.Count == 0 ? null : parents[0].Xref, ".Level", levelToken) with { RecordTag = parents.FirstOrDefault()?.Tag });
                 continue;
             }
 

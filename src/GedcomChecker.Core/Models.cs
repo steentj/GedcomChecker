@@ -14,6 +14,7 @@ public sealed record Finding(
 {
     internal GedcomDocument? Document { get; init; }
     internal StandardReference? StandardReference { get; init; }
+    public string? RecordTag { get; init; }
     public string? ReportSectionKey => MessageKey switch
     {
         "SYN-008" => "InvalidDateFormats",
@@ -36,7 +37,10 @@ public sealed record Finding(
 }
 
 public sealed record ContextLine(int Number, string Text, bool IsSelected);
-public sealed record AffectedRecord(string? Xref, string Name, int Line, int RecordLine, string Example);
+public sealed record AffectedRecord(string? Xref, string Name, int Line, int RecordLine, string Example)
+{
+    public string? RecordTag { get; init; }
+}
 public sealed record AdvisorVariant(string LabelKey, string? Detail, IReadOnlyList<AffectedRecord> Records)
 {
     public int Count => Records.Count;
@@ -154,6 +158,7 @@ internal sealed class Dataset(GedcomDocument document, GedcomVersion version)
         return new Finding(id, category, severity, line, xref, id + suffix, args, id + ".Guidance")
         {
             Document = Document,
+            RecordTag = node?.Record.Tag,
             StandardReference = StandardReferences.For(Version, id + suffix, node)
         };
     }

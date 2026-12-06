@@ -207,6 +207,12 @@
   <data name="Fix" xml:space="preserve">
     <value>Sådan retter du</value>
   </data>
+  <data name="OpenPersonEditor" xml:space="preserve">
+    <value>Åbn person i editoren</value>
+  </data>
+  <data name="AmbiguousPersonXref" xml:space="preserve">
+    <value>Person-id’et {0} forekommer flere gange i den kontrollerede GEDCOM-fil.</value>
+  </data>
   <data name="ShowInFile" xml:space="preserve">
     <value>Vis i filen</value>
   </data>

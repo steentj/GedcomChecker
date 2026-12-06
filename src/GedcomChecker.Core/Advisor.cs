@@ -188,7 +188,7 @@ internal static partial class Advisor
         var relevantChildren = node.Children.Where(child => child.Tag is "DATE" or "TYPE" or "SOUR" or "PLAC")
             .Take(3).Select(child => data.Document.Lines[child.Number - 1]);
         var example = string.Join(Environment.NewLine, relevantChildren.Prepend(data.Document.Lines[node.Number - 1]));
-        return new AffectedRecord(record.Xref, name, node.Number, record.Number, example);
+        return new AffectedRecord(record.Xref, name, node.Number, record.Number, example) { RecordTag = record.Tag };
     }
 
     [GeneratedRegex(@"^(?:ABT |EST |CAL |ca\.? |circa )", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

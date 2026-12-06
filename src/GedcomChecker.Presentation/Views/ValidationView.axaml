@@ -192,7 +192,10 @@
               <Button Classes="primary" Content="{Binding Texts[ShowInFile]}" IsEnabled="{Binding HasFindingLine}"
                       Command="{Binding ShowInFileCommand}"/>
               <Button Content="{Binding Texts[CopyReference]}" Command="{Binding CopyReferenceCommand}"/>
+              <Button x:Name="OpenFindingPerson" Content="{Binding Texts[OpenPersonEditor]}"
+                      IsVisible="{Binding HasPersonEditorTarget}" Command="{Binding OpenPersonEditorCommand}"/>
             </WrapPanel>
+            <TextBlock Text="{Binding PersonEditorMessage}" TextWrapping="Wrap" IsVisible="{Binding HasPersonEditorMessage}"/>
           </StackPanel>
         </ScrollViewer>
       </Grid>

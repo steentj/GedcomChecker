@@ -123,7 +123,12 @@
                 <Border Classes="card">
                   <StackPanel Spacing="4">
                     <TextBlock Text="{Binding SelectedRecord.Example}" Classes="mono" TextWrapping="Wrap"/>
-                    <Button Content="{Binding Texts[ShowInFile]}" Command="{Binding ShowExampleCommand}"/>
+                    <WrapPanel ItemSpacing="6" LineSpacing="6">
+                      <Button Content="{Binding Texts[ShowInFile]}" Command="{Binding ShowExampleCommand}"/>
+                      <Button x:Name="OpenAdvicePerson" Content="{Binding Texts[OpenPersonEditor]}"
+                              IsVisible="{Binding HasPersonEditorTarget}" Command="{Binding OpenPersonEditorCommand}"/>
+                    </WrapPanel>
+                    <TextBlock Text="{Binding PersonEditorMessage}" TextWrapping="Wrap" IsVisible="{Binding HasPersonEditorMessage}"/>
                   </StackPanel>
                 </Border>
               </StackPanel>

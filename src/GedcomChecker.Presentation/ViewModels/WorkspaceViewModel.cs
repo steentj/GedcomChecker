@@ -12,6 +12,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     private static readonly string[] AdviceLabels = ["AllAdvice", "TopicCensus", "TopicEvents", "TopicPlaces", "TopicSources", "TopicNames"];
     private static readonly string[] ScoreLabels = ["AllPeople", "Under50", "Middle", "High", "Skipped"];
     private readonly IWorkspaceFiles files;
+    private readonly Func<string, string, string?>? openPersonInEditor;
     private readonly Validator validator = new();
     private readonly Dictionary<AdvisorGroup, AdvisorVariant> choices = [];
     private readonly HashSet<object> expandedGroups = [];
@@ -27,14 +28,24 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     private CancellationTokenSource? currentAnalysis;
 
     public WorkspaceViewModel(IWorkspaceFiles files, bool allowLanguageSelection = true)
+        : this(files, allowLanguageSelection, null)
+    {
+    }
+
+    public WorkspaceViewModel(IWorkspaceFiles files, bool allowLanguageSelection,
+        Func<string, string, string?>? openPersonInEditor)
     {
         this.files = files;
+        this.openPersonInEditor = openPersonInEditor;
         AllowLanguageSelection = allowLanguageSelection;
         ScoreToggles = Enum.GetValues<ScoreCategory>().Select(category => new ScoreToggle(category, CalculateScores)).ToArray();
         Refresh();
     }
 
     [ObservableProperty] private Texts texts = new();
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPersonEditorMessage))]
+    private string? personEditorMessage;
     [ObservableProperty] private bool busy;
     [ObservableProperty] private int activeTab;
     [ObservableProperty] private int versionIndex;
@@ -121,6 +132,14 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     public FindingRow? SelectedFinding => SelectedFindingEntry is { IsGroup: false } entry ? entry.Row : null;
     public bool HasFindingSelection => SelectedFindingEntry is not null;
     public bool HasFindingLine => SelectedFinding?.HasLine == true;
+    public bool HasPersonEditorTarget => openPersonInEditor is not null && SelectedPersonXref is not null;
+    public bool HasPersonEditorMessage => PersonEditorMessage is not null;
+    private string? SelectedPersonXref => ActiveTab switch
+    {
+        0 when SelectedFinding?.Finding is { RecordTag: "INDI" } finding => finding.RecordXref,
+        1 when SelectedRecord?.Record is { RecordTag: "INDI" } record => record.Xref,
+        _ => null
+    };
     public bool HasAdviceSelection => SelectedAdvice is not null;
     public bool HasPersonSelection => SelectedPerson is not null;
     public bool CanClearFindingFilters => FindingsEmpty && findingRows.Count > 0;
@@ -212,6 +231,20 @@ public sealed partial class WorkspaceViewModel : ObservableObject
             expandedGroups.Add(group.GroupIdentity);
         }
         group.IsExpanded = !group.IsExpanded;
+    }
+
+    private bool CanOpenPersonEditor() => CanWork && HasPersonEditorTarget;
+
+    [RelayCommand(CanExecute = nameof(CanOpenPersonEditor))]
+    private void OpenPersonEditor()
+    {
+        if (!CanWork || path is null || analysis is null || SelectedPersonXref is not { } xref)
+            return;
+
+        PersonEditorMessage = analysis.Findings.Any(finding =>
+            finding.MessageKey == "SYN-003.Duplicate" && finding.MessageArgs.FirstOrDefault() is string duplicate && duplicate == xref)
+            ? Texts.Get("AmbiguousPersonXref", xref)
+            : openPersonInEditor?.Invoke(path, xref);
     }
 
     [RelayCommand(CanExecute = nameof(HasFindingLine))]
@@ -527,6 +560,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject
         SelectCompletenessCommand.NotifyCanExecuteChanged();
         CopyReferenceCommand.NotifyCanExecuteChanged();
         CopyRecordsCommand.NotifyCanExecuteChanged();
+        OpenPersonEditorCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnBusyChanged(bool value)
@@ -534,7 +568,18 @@ public sealed partial class WorkspaceViewModel : ObservableObject
         NotifyOptions(nameof(CanWork), nameof(CanSelectVersion), nameof(CanExportReport), nameof(CanSaveShownAdvice));
         NotifyCommands();
     }
-    partial void OnActiveTabChanged(int value) => NotifyOptions(nameof(ShowValidation), nameof(ShowAdvice), nameof(ShowCompleteness));
+    partial void OnActiveTabChanged(int value)
+    {
+        NotifyOptions(nameof(ShowValidation), nameof(ShowAdvice), nameof(ShowCompleteness));
+        RefreshPersonEditorTarget();
+    }
+
+    private void RefreshPersonEditorTarget()
+    {
+        PersonEditorMessage = null;
+        OnPropertyChanged(nameof(HasPersonEditorTarget));
+        OpenPersonEditorCommand.NotifyCanExecuteChanged();
+    }
     partial void OnVersionIndexChanged(int value)
     {
         if (value >= 0 && value < Versions.Count && path is not null && CanSelectVersion)
@@ -556,8 +601,10 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     partial void OnSelectedFindingEntryChanged(FindingListItem? value)
     {
         ShowInFileCommand.NotifyCanExecuteChanged();
+        RefreshPersonEditorTarget();
         CopyReferenceCommand.NotifyCanExecuteChanged();
     }
+    partial void OnSelectedRecordChanged(AffectedRow? value) => RefreshPersonEditorTarget();
     partial void OnSelectedPersonChanged(ScoreRow? value) => OnPropertyChanged(nameof(HasPersonSelection));
     partial void OnSelectedAdviceChanged(AdviceRow? value)
     {
