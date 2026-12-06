@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>GedcomChecker.Presentation</id>
+    <version>1.0.2</version>
+    <authors>GedcomChecker-bidragydere</authors>
+    <license type="expression">MIT</license>
+    <licenseUrl>https://licenses.nuget.org/MIT</licenseUrl>
+    <description>Fælles Avalonia-visning til lokal GEDCOM-kontrol.</description>
+    <repository type="git" url="https://github.com/steentj/GedcomChecker" commit="b065d1c669defebb00bff97f2d5b51c96abd7ed6" />
+    <dependencies>
+      <group targetFramework="net10.0">
+        <dependency id="GedcomChecker.Core" version="1.0.2" exclude="Build,Analyzers" />
+        <dependency id="Avalonia" version="12.1.5" exclude="Build,Analyzers" />
+        <dependency id="CommunityToolkit.Mvvm" version="8.4.2" exclude="Build,Analyzers" />
+      </group>
+    </dependencies>
+  </metadata>
+</package>
